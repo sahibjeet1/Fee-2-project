@@ -35,9 +35,24 @@ const contactSchema = new mongoose.Schema({
   message: { type: String, required: true, trim: true, maxlength: 2000 }
 }, { timestamps: true });
 
+const orderSchema = new mongoose.Schema({
+  items: {
+    type: [{
+      name: { type: String, required: true },
+      price: { type: Number, required: true, min: 1 },
+      quantity: { type: Number, required: true, min: 1, max: 20, validate: Number.isInteger }
+    }],
+    required: true,
+    validate: items => items.length > 0
+  },
+  total: { type: Number, required: true, min: 1 },
+  status: { type: String, enum: ["new"], default: "new", required: true }
+}, { timestamps: true });
+
 const User = mongoose.model("User", userSchema);
 const Booking = mongoose.model("Booking", bookingSchema);
 const ContactMessage = mongoose.model("ContactMessage", contactSchema);
+const Order = mongoose.model("Order", orderSchema);
 const app = express();
 const asyncHandler = handler => (req, res, next) => {
   Promise.resolve(handler(req, res, next)).catch(next);
@@ -72,6 +87,30 @@ function isValidEmail(email) {
     email.length <= 254 &&
     /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
 }
+
+const menuPrices = new Map([
+  ["Lasagna", 550],
+  ["Bruschetta", 320],
+  ["Pizza Margherita", 480],
+  ["Spaghetti Carbonara", 590],
+  ["Falafel", 240],
+  ["Greek Salad", 320],
+  ["Chicken Souvlaki", 450],
+  ["Hummus Platter", 290],
+  ["Veg Hakka Noodles", 180],
+  ["Chilli Chicken", 260],
+  ["Schezwan Fried Rice", 220],
+  ["Veg Manchurian Dry", 240],
+  ["Burritos", 320],
+  ["Tacos", 280],
+  ["Cheese Quesadillas", 360],
+  ["Chicken Enchiladas", 410],
+  ["Thai Basil Chicken", 350],
+  ["Pad Thai", 420],
+  ["Thai Green Curry", 490],
+  ["Tom Yum Soup", 310],
+  ["Mango Sticky Rice", 250]
+]);
 
 function startSession(req, res, user, next) {
   req.session.regenerate(error => {
@@ -146,6 +185,49 @@ app.post("/api/auth/logout", (req, res, next) => {
     res.json({ message: "Signed out." });
   });
 });
+
+app.post("/api/orders", asyncHandler(async (req, res) => {
+  const { items } = requestBody(req.body);
+  if (!Array.isArray(items) || items.length === 0 || items.length > menuPrices.size) {
+    return res.status(400).json({ message: "Please add valid menu items to your cart." });
+  }
+
+  const seenItems = new Set();
+  const orderItems = [];
+  for (const item of items) {
+    if (
+      !item ||
+      typeof item.name !== "string" ||
+      !menuPrices.has(item.name) ||
+      seenItems.has(item.name) ||
+      !Number.isInteger(item.quantity) ||
+      item.quantity < 1 ||
+      item.quantity > 20
+    ) {
+      return res.status(400).json({ message: "Please check the items and quantities in your cart." });
+    }
+
+    seenItems.add(item.name);
+    orderItems.push({
+      name: item.name,
+      price: menuPrices.get(item.name),
+      quantity: item.quantity
+    });
+  }
+
+  const total = orderItems.reduce((sum, item) => sum + item.price * item.quantity, 0);
+  const order = await Order.create({ items: orderItems, total });
+  res.status(201).json({ message: "Your order has been placed.", orderId: order.id });
+}));
+
+app.get("/api/orders", asyncHandler(async (req, res) => {
+  const orders = await Order.find()
+    .sort({ createdAt: -1 })
+    .limit(100)
+    .select("items total status createdAt")
+    .lean();
+  res.json({ orders });
+}));
 
 app.post("/api/bookings", asyncHandler(async (req, res) => {
   const body = requestBody(req.body);

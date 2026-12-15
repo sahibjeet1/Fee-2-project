@@ -9,6 +9,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const notification = document.getElementById('cart-notification');
     const storageKey = 'amouraCart';
     let cart = [];
+    let isSubmittingOrder = false;
     let notificationTimeout;
 
     try {
@@ -87,7 +88,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         countElement.textContent = String(totalQuantity);
         totalElement.textContent = `₹${totalPrice}`;
-        orderButton.disabled = cart.length === 0;
+        orderButton.disabled = cart.length === 0 || isSubmittingOrder;
         if (cart.length === 0) {
             const emptyMessage = document.createElement('p');
             emptyMessage.className = 'cart-empty';
@@ -137,14 +138,43 @@ document.addEventListener('DOMContentLoaded', () => {
         saveCart();
         renderCart();
     });
-    orderButton.addEventListener('click', () => {
+    orderButton.addEventListener('click', async () => {
         if (cart.length === 0) return;
 
-        setCartOpen(false);
-        cart = [];
-        saveCart();
+        const submittedItems = cart.map(item => ({ ...item }));
+        isSubmittingOrder = true;
         renderCart();
-        showNotification('Order placed');
+        try {
+            const response = await fetch('/api/orders', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    items: submittedItems.map(item => ({ name: item.name, quantity: item.quantity }))
+                })
+            });
+            const result = await response.json();
+            if (!response.ok) {
+                throw new Error(result.message || 'The order could not be placed.');
+            }
+
+            cart = cart.map(item => {
+                const submittedItem = submittedItems.find(submitted => submitted.name === item.name);
+                return {
+                    ...item,
+                    quantity: item.quantity - (submittedItem ? submittedItem.quantity : 0)
+                };
+            }).filter(item => item.quantity > 0);
+            saveCart();
+            renderCart();
+            setCartOpen(false);
+            showNotification('Order placed');
+        } catch (error) {
+            console.error('Unable to place the order.', error);
+            showNotification(error instanceof Error ? error.message : 'The order could not be placed.');
+        } finally {
+            isSubmittingOrder = false;
+            renderCart();
+        }
     });
     document.addEventListener('keydown', event => {
         if (event.key === 'Escape') setCartOpen(false);

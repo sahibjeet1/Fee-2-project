@@ -142,7 +142,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const target = event.target;
     if (!(target instanceof Element)) return;
 
-    const action = target.closest("a[href], button, #chatbot-icon");
+    const action = target.closest("a[href], button");
     if (
       !action ||
       modal.contains(action) ||

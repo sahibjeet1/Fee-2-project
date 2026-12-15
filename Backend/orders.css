@@ -1,0 +1,152 @@
+:root {
+  color: #382720;
+  background: #faf6f0;
+  font-family: Arial, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+}
+
+button {
+  font: inherit;
+}
+
+.orders-shell {
+  width: min(920px, calc(100% - 32px));
+  margin: 0 auto;
+  padding: 28px 0 56px;
+}
+
+.orders-header,
+.orders-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.orders-header {
+  margin-bottom: 48px;
+  color: #806f67;
+}
+
+.brand {
+  color: #a63e34;
+  font-family: Georgia, serif;
+  font-size: 1.5rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.order-card {
+  border: 1px solid #eadbd4;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 8px 24px rgba(56, 39, 32, 0.06);
+}
+
+h1,
+h2,
+p {
+  margin-top: 0;
+}
+
+.orders-heading p {
+  color: #806f67;
+}
+
+button {
+  padding: 11px 16px;
+  border: 0;
+  border-radius: 8px;
+  background: #a63e34;
+  color: white;
+  cursor: pointer;
+  font-weight: 700;
+}
+
+.secondary-button {
+  border: 1px solid #d5c3ba;
+  background: #fff;
+  color: #593c32;
+}
+
+.message {
+  min-height: 1.4em;
+  margin: 12px 0;
+  color: #a63e34;
+}
+
+.orders-list {
+  display: grid;
+  gap: 14px;
+}
+
+.order-card {
+  padding: 20px;
+}
+
+.order-meta,
+.order-total {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.order-meta {
+  margin-bottom: 14px;
+  color: #806f67;
+  font-size: 0.9rem;
+}
+
+.order-card h2 {
+  margin-bottom: 10px;
+  font-size: 1.05rem;
+}
+
+.order-items {
+  display: grid;
+  gap: 7px;
+  margin-bottom: 16px;
+}
+
+.order-item {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.order-total {
+  padding-top: 14px;
+  border-top: 1px solid #eadbd4;
+  font-weight: 700;
+}
+
+.empty-state {
+  padding: 28px;
+  border: 1px dashed #cdbdb5;
+  border-radius: 12px;
+  color: #806f67;
+  text-align: center;
+}
+
+@media (max-width: 520px) {
+  .orders-header,
+  .orders-heading {
+    align-items: flex-start;
+  }
+
+  .orders-heading {
+    flex-direction: column;
+  }
+
+  .order-meta {
+    flex-direction: column;
+    gap: 4px;
+  }
+}

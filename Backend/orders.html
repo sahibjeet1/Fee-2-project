@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Amoura | Orders</title>
+  <link rel="stylesheet" href="orders.css">
+</head>
+<body>
+  <main class="orders-shell">
+    <header class="orders-header">
+      <a href="restaurant.html" class="brand">Amoura</a>
+      <span>Recent orders</span>
+    </header>
+
+    <section class="orders-view">
+      <div class="orders-heading">
+        <div>
+          <h1>Orders</h1>
+          <p>Latest 100 orders</p>
+        </div>
+        <button id="refresh-orders" class="secondary-button" type="button">Refresh</button>
+      </div>
+      <p id="orders-message" class="message" role="status" aria-live="polite"></p>
+      <div id="orders-list" class="orders-list"></div>
+    </section>
+  </main>
+  <script src="orders.js"></script>
+</body>
+</html>
